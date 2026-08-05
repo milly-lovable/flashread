@@ -1,0 +1,647 @@
+/* Flashread shared styles. Everything is scoped under .fr-root so the same
+   sheet works in extension pages and inside the content-script shadow DOM. */
+
+.fr-root {
+  --background: oklch(16% 0.012 60);
+  --foreground: oklch(95% 0.01 80);
+  --card: oklch(20% 0.013 60);
+  --muted: oklch(24% 0.013 60);
+  --muted-foreground: oklch(68% 0.015 70);
+  --accent: oklch(28% 0.015 60);
+  --border: oklch(28% 0.013 60);
+  --input-bg: oklch(18% 0.013 60);
+  --pivot: oklch(66% 0.22 27);
+  --pivot-glow: oklch(66% 0.22 27 / 0.35);
+  --destructive: oklch(60% 0.22 27);
+  --overlay-backdrop: oklch(10% 0.01 60 / 0.88);
+  --font-ui: "Inter", ui-sans-serif, system-ui, -apple-system, sans-serif;
+
+  font-family: var(--font-ui);
+  color: var(--foreground);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+.fr-root[data-theme="light"] {
+  --background: oklch(100% 0 0);
+  --foreground: oklch(15% 0 0);
+  --card: oklch(97% 0 0);
+  --muted: oklch(94% 0 0);
+  --muted-foreground: oklch(40% 0 0);
+  --accent: oklch(92% 0 0);
+  --border: oklch(85% 0 0);
+  --input-bg: oklch(98% 0 0);
+  --destructive: oklch(55% 0.22 27);
+  --overlay-backdrop: oklch(98% 0 0 / 0.92);
+}
+
+.fr-root *,
+.fr-root *::before,
+.fr-root *::after {
+  box-sizing: border-box;
+}
+
+.fr-root button {
+  font: inherit;
+  color: inherit;
+  background: none;
+  border: none;
+  cursor: pointer;
+}
+
+/* ---------- generic controls ---------- */
+
+.fr-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  white-space: nowrap;
+  border-radius: 6px;
+  font-weight: 500;
+  font-size: 13px;
+  padding: 7px 14px;
+  transition: background-color 0.15s, color 0.15s, border-color 0.15s;
+}
+.fr-btn:disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+.fr-btn--primary {
+  background: var(--pivot);
+  color: #fff;
+}
+.fr-btn--primary:hover {
+  filter: brightness(1.08);
+}
+.fr-btn--ghost {
+  color: var(--foreground);
+}
+.fr-btn--ghost:hover {
+  background: var(--accent);
+}
+.fr-btn--outline {
+  border: 1px solid var(--border);
+  background: var(--background);
+}
+.fr-btn--outline:hover {
+  background: var(--accent);
+}
+.fr-btn--danger {
+  color: var(--destructive);
+}
+.fr-btn--danger:hover {
+  background: var(--accent);
+}
+.fr-btn--icon {
+  padding: 7px;
+  border-radius: 6px;
+  width: 32px;
+  height: 32px;
+}
+.fr-btn--play {
+  width: 56px;
+  height: 56px;
+  border-radius: 999px;
+  background: var(--pivot);
+  color: #fff;
+  font-size: 20px;
+}
+.fr-btn--play:hover {
+  filter: brightness(1.08);
+}
+.fr-btn svg {
+  width: 15px;
+  height: 15px;
+  flex: none;
+  pointer-events: none;
+}
+.fr-btn--play svg {
+  width: 22px;
+  height: 22px;
+}
+
+.fr-input,
+.fr-textarea,
+.fr-select {
+  width: 100%;
+  background: var(--input-bg);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 13px;
+}
+.fr-input:focus-visible,
+.fr-textarea:focus-visible,
+.fr-select:focus-visible {
+  outline: 2px solid var(--pivot);
+  outline-offset: -1px;
+}
+.fr-textarea {
+  min-height: 200px;
+  resize: vertical;
+}
+
+.fr-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 4px;
+  border-radius: 999px;
+  background: var(--muted);
+  outline: none;
+}
+.fr-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  background: var(--pivot);
+  border: 2px solid var(--background);
+  cursor: pointer;
+}
+.fr-range::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  border-radius: 999px;
+  background: var(--pivot);
+  border: 2px solid var(--background);
+  cursor: pointer;
+}
+
+.fr-muted {
+  color: var(--muted-foreground);
+}
+.fr-xs {
+  font-size: 11px;
+}
+.fr-tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------- reader ---------- */
+
+.fr-reader {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.fr-reader__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--muted-foreground);
+  margin-bottom: 10px;
+  gap: 12px;
+}
+.fr-reader__title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 60%;
+  font-weight: 500;
+}
+
+.fr-frame {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--card);
+  overflow: hidden;
+  resize: vertical;
+  min-height: 200px;
+  max-height: 800px;
+}
+
+.fr-frame__guide {
+  pointer-events: none;
+  position: absolute;
+  top: 24px;
+  bottom: 24px;
+  left: 38%;
+  width: 1px;
+  background: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent calc(50% - 1px),
+    var(--pivot) calc(50% - 1px),
+    var(--pivot) calc(50% + 1px),
+    transparent calc(50% + 1px),
+    transparent 100%
+  );
+  background-repeat: repeat-y;
+  background-size: 1px 6px;
+}
+
+.fr-frame__stage {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  user-select: none;
+}
+
+.fr-word {
+  font-variant-ligatures: none;
+  letter-spacing: 0.01em;
+  line-height: 1;
+  font-weight: 500;
+  position: relative;
+  width: 100%;
+}
+.fr-word__before,
+.fr-word__after,
+.fr-word__pivot {
+  position: absolute;
+  top: 50%;
+  white-space: pre;
+}
+.fr-word__before {
+  transform: translateY(-50%);
+  text-align: right;
+}
+.fr-word__after {
+  transform: translateY(-50%);
+}
+.fr-word__pivot {
+  left: 38%;
+  transform: translate(-50%, -50%);
+  color: var(--pivot);
+  text-shadow: 0 0 24px var(--pivot-glow);
+}
+
+.fr-frame__progress {
+  position: absolute;
+  inset: auto 0 0 0;
+  height: 4px;
+  background: var(--muted);
+}
+.fr-frame__progress-fill {
+  height: 100%;
+  background: var(--pivot);
+  transition: width 0.15s;
+}
+
+.fr-reader__controls {
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.fr-reader__transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fr-panels {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+}
+@media (max-width: 640px) {
+  .fr-panels {
+    grid-template-columns: 1fr;
+  }
+}
+.fr-panel {
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 12px 14px;
+}
+.fr-panel__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.fr-panel__value {
+  font-variant-numeric: tabular-nums;
+  color: var(--foreground);
+}
+.fr-panel__row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fr-reader__hint {
+  margin-top: 6px;
+  text-align: center;
+  font-size: 11px;
+  color: var(--muted-foreground);
+}
+
+/* ---------- dialogs ---------- */
+
+.fr-dialog-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(0 0 0 / 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* must beat .fr-overlay; appended later in DOM so equal z-index wins */
+  z-index: 2147483647;
+  padding: 16px;
+}
+.fr-dialog {
+  background: var(--background);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 20px;
+  width: 100%;
+  max-width: 420px;
+  box-shadow: 0 20px 60px rgb(0 0 0 / 0.4);
+}
+.fr-dialog--wide {
+  max-width: 640px;
+}
+.fr-dialog h3 {
+  margin: 0 0 6px;
+  font-size: 16px;
+}
+.fr-dialog p {
+  margin: 0 0 14px;
+  font-size: 12px;
+  color: var(--muted-foreground);
+}
+.fr-dialog__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+/* ---------- history cards ---------- */
+
+.fr-history-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  gap: 10px;
+}
+.fr-card {
+  position: relative;
+  border: 1px solid var(--border);
+  background: var(--card);
+  padding: 12px;
+  text-align: left;
+  transition: border-color 0.15s;
+}
+.fr-card:hover {
+  border-color: var(--pivot);
+}
+.fr-card__main {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.fr-card__title {
+  font-size: 13px;
+  font-weight: 500;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-right: 44px;
+}
+.fr-card:hover .fr-card__title {
+  color: var(--pivot);
+}
+.fr-card__excerpt {
+  margin-top: 4px;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.fr-card__stats {
+  margin-top: 10px;
+  display: flex;
+  justify-content: space-between;
+  font-size: 11px;
+  color: var(--muted-foreground);
+  font-variant-numeric: tabular-nums;
+}
+.fr-card__bar {
+  margin-top: 6px;
+  height: 3px;
+  background: var(--muted);
+  overflow: hidden;
+}
+.fr-card__bar-fill {
+  height: 100%;
+  background: var(--pivot);
+}
+.fr-card__tools {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: flex;
+  gap: 2px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.fr-card:hover .fr-card__tools,
+.fr-card__tools:focus-within {
+  opacity: 1;
+}
+.fr-card__tools .fr-btn--icon {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+}
+.fr-card__tools svg {
+  width: 12px;
+  height: 12px;
+}
+
+/* ---------- follow-along text pane ---------- */
+
+.fr-context {
+  border: 1px solid var(--border);
+  background: var(--card);
+  margin-top: 12px;
+  padding: 12px 14px;
+  max-height: 200px;
+  overflow-y: auto;
+  resize: vertical;
+  min-height: 60px;
+}
+.fr-context__body {
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--muted-foreground);
+  white-space: pre-wrap;
+}
+::highlight(flashread-context) {
+  background-color: rgba(239, 68, 68, 0.32);
+}
+
+/* ---------- toast ---------- */
+
+.fr-toast {
+  position: fixed;
+  bottom: 18px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--card);
+  color: var(--foreground);
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--pivot);
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 13px;
+  z-index: 2147483647;
+  box-shadow: 0 8px 30px rgb(0 0 0 / 0.35);
+  max-width: 90%;
+}
+
+/* ---------- overlay chrome ---------- */
+
+.fr-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  background: var(--overlay-backdrop);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+}
+.fr-overlay__panel {
+  width: 100%;
+  max-width: 760px;
+  background: var(--background);
+  border: 1px solid var(--border);
+  box-shadow: 0 24px 80px rgb(0 0 0 / 0.5);
+  padding: 20px 24px 24px;
+}
+.fr-overlay__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.fr-overlay__brand {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+.fr-overlay__brand .fr-x {
+  color: var(--pivot);
+}
+
+/* Docked mode: compact panel, page stays visible & interactive, the current
+   word is highlighted in the page itself. The panel is draggable by its
+   header, resizable from its corner, and has a full-height sidebar mode that
+   pushes the page aside instead of covering it. */
+.fr-overlay--docked {
+  background: transparent;
+  backdrop-filter: none;
+  pointer-events: none;
+  padding: 0;
+  overflow: visible;
+}
+.fr-overlay--docked .fr-overlay__panel {
+  pointer-events: auto;
+  position: fixed;
+  right: 16px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 400px;
+  min-width: 320px;
+  max-width: calc(100vw - 32px);
+  min-height: 280px;
+  max-height: calc(100vh - 32px);
+  resize: both;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 16px;
+  border-left: 3px solid var(--pivot);
+}
+.fr-overlay--docked .fr-overlay__top {
+  margin-bottom: 8px;
+  cursor: move;
+  user-select: none;
+  flex: none;
+}
+/* the reader column fills whatever height the panel has */
+.fr-overlay--docked .fr-overlay__panel > :not(.fr-overlay__top) {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.fr-overlay--docked .fr-reader {
+  flex: 1;
+  min-height: 0;
+}
+.fr-overlay--docked .fr-frame {
+  flex: 1 1 150px;
+  height: auto !important;
+  min-height: 110px;
+  resize: none;
+}
+/* full-height sidebar: flush right, page content is pushed aside by JS.
+   !important throughout — it must beat the inline left/right/top set while dragging */
+.fr-overlay--docked.fr-overlay--full .fr-overlay__panel {
+  top: 0 !important;
+  bottom: 0 !important;
+  right: 0 !important;
+  left: auto !important;
+  height: auto !important;
+  max-height: 100vh;
+  transform: none !important;
+  resize: horizontal;
+}
+.fr-overlay:not(.fr-overlay--docked) .fr-dockonly {
+  display: none;
+}
+.fr-overlay--docked .fr-word {
+  font-size: 34px !important;
+  height: 41px !important;
+}
+.fr-overlay--docked .fr-reader__controls {
+  margin-top: 12px;
+  gap: 10px;
+}
+.fr-overlay--docked .fr-btn--play {
+  width: 44px;
+  height: 44px;
+}
+.fr-overlay--docked .fr-btn--play svg {
+  width: 18px;
+  height: 18px;
+}
+.fr-overlay--docked .fr-panels {
+  grid-template-columns: 1fr;
+}
+/* icon-only transport in the narrow panel; the header × covers Close */
+.fr-overlay--docked .fr-reader__transport .fr-btn {
+  font-size: 0;
+  gap: 0;
+  padding: 7px;
+}
+.fr-overlay--docked .fr-reader__transport .fr-btn:not(:has(svg)) {
+  display: none;
+}
+.fr-overlay--docked .fr-panel:nth-child(2),
+.fr-overlay--docked .fr-panel:nth-child(3),
+.fr-overlay--docked .fr-reader__hint {
+  display: none;
+}

@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'" />
+  <title>Flashread — Read 2× faster</title>
+  <meta name="description" content="RSVP speed reader. Share text from any app and read it word by word." />
+  <meta name="theme-color" content="#1a1712" />
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" href="icons/icon-192.png" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flashread" />
+  <link rel="stylesheet" href="shared/fonts.css" />
+  <link rel="stylesheet" href="shared/flashread.css" />
+  <link rel="stylesheet" href="app.css" />
+  <style>
+    /* small-screen fit */
+    .app-shell { padding: 40px 16px 32px; }
+    .app-header h1 { font-size: 40px; }
+    @media (max-width: 480px) {
+      .app-header { margin-bottom: 28px; }
+      .app-header-actions { flex-wrap: wrap; }
+      .fr-reader__transport .fr-btn { padding: 7px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="root" class="fr-root" data-theme="dark">
+    <div class="app-theme-corner">
+      <button id="theme-toggle" class="fr-btn fr-btn--ghost fr-btn--icon" title="Toggle theme" aria-label="Toggle theme"></button>
+    </div>
+
+    <!-- ============ HOME VIEW ============ -->
+    <div id="home-view" class="app-shell">
+      <header class="app-header">
+        <h1>Read 2<span class="app-x">×</span> faster.</h1>
+        <p class="fr-muted">Share text to Flashread from any app — or paste it below — and read it word by word.</p>
+        <div class="app-header-actions" style="gap: 8px">
+          <button id="read-clipboard" class="fr-btn fr-btn--primary"></button>
+          <input id="bookmark-file" type="file" accept="application/json,.json" hidden />
+          <button id="resume-bookmark" class="fr-btn fr-btn--outline"></button>
+        </div>
+      </header>
+
+      <section id="history-section" class="app-history" hidden>
+        <div class="app-history-head">
+          <h2 class="fr-muted"></h2>
+          <button id="view-all" class="fr-btn fr-btn--ghost fr-xs"></button>
+        </div>
+        <div id="history-grid" class="fr-history-grid"></div>
+      </section>
+
+      <div class="app-input-card">
+        <div class="app-tabs" style="grid-template-columns: repeat(2, 1fr)" role="tablist">
+          <button class="app-tab" role="tab" data-tab="text" aria-selected="true"></button>
+          <button class="app-tab" role="tab" data-tab="file" aria-selected="false"></button>
+        </div>
+
+        <div class="app-tabpanel" data-panel="text">
+          <textarea id="paste-input" class="fr-textarea" placeholder="Paste an article, an email, a chapter — anything you want to blitz through…"></textarea>
+          <div class="app-tabpanel-actions">
+            <button id="use-sample" class="fr-btn fr-btn--ghost"></button>
+            <button id="start-reading" class="fr-btn fr-btn--primary"></button>
+          </div>
+        </div>
+
+        <div class="app-tabpanel" data-panel="file" hidden>
+          <input id="file-input" type="file" accept=".pdf,.epub,.docx,.txt,.md,.markdown,.html,.htm,application/pdf,application/epub+zip,text/plain,text/html,application/vnd.openxmlformats-officedocument.wordprocessingml.document" hidden />
+          <button id="file-drop" class="app-drop">
+            <span id="file-drop-label">Tap to open a document — PDF, EPUB, DOCX, HTML, TXT, or Markdown</span>
+          </button>
+        </div>
+      </div>
+
+      <footer class="app-footer">
+        <div>How it works</div>
+        <p class="fr-muted fr-xs">A red letter marks the ORP, the natural focus point inside each word, so your eyes stay still. Read at 80 to 1000 words per minute with smart pauses on commas and periods. Install this page (Add to Home Screen) and share text straight into it from any app.</p>
+      </footer>
+    </div>
+
+    <!-- ============ READER VIEW ============ -->
+    <div id="reader-view" class="app-shell app-shell--reader" hidden>
+      <div id="reader-mount"></div>
+    </div>
+  </div>
+
+  <script src="shared/core.js"></script>
+  <script src="storage-local.js"></script>
+  <script src="shared/reader-ui.js"></script>
+  <script src="web.js"></script>
+</body>
+</html>
