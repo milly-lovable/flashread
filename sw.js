@@ -1,5 +1,5 @@
 /* Flashread service worker — offline-first app shell. */
-const CACHE = "flashread-v1";
+const CACHE = "flashread-202608061411";
 const ASSETS = [
   "./",
   "./index.html",
@@ -23,7 +23,14 @@ const ASSETS = [
 ];
 
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
+  // cache: "reload" bypasses the HTTP cache — otherwise a new SW version can
+  // precache STALE copies and serve a version-skewed app forever
+  e.waitUntil(
+    caches
+      .open(CACHE)
+      .then((c) => c.addAll(ASSETS.map((u) => new Request(u, { cache: "reload" }))))
+      .then(() => self.skipWaiting())
+  );
 });
 
 self.addEventListener("activate", (e) => {

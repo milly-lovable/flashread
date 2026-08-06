@@ -579,6 +579,96 @@
   cursor: move;
   user-select: none;
   flex: none;
+  touch-action: none; /* draggable by finger */
+}
+
+/* touch-friendly resize grip (bottom-left; the native handle sits bottom-right) */
+.fr-overlay__grip {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 30px;
+  height: 30px;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted-foreground);
+  cursor: nesw-resize;
+  touch-action: none;
+  z-index: 5;
+}
+.fr-overlay__grip svg {
+  width: 14px;
+  height: 14px;
+}
+.fr-overlay--docked .fr-overlay__panel .fr-overlay__grip {
+  display: flex;
+}
+.fr-overlay--docked.fr-overlay--full .fr-overlay__grip,
+.fr-overlay--docked.fr-overlay--min .fr-overlay__grip {
+  display: none;
+}
+
+/* minimized: a tiny floating word-pill — the page stays fully visible */
+.fr-overlay--docked.fr-overlay--min .fr-overlay__panel {
+  width: 232px !important;
+  min-width: 0;
+  height: 96px !important;
+  min-height: 0;
+  padding: 4px 10px 8px;
+  overflow: hidden;
+  resize: none;
+}
+.fr-overlay--min .fr-overlay__brand,
+.fr-overlay--min .fr-reader__meta,
+.fr-overlay--min .fr-reader__controls,
+.fr-overlay--min .fr-reader__hint,
+.fr-overlay--min .fr-context {
+  display: none !important;
+}
+.fr-overlay--min .fr-overlay__top {
+  margin-bottom: 2px;
+  justify-content: flex-end;
+}
+.fr-overlay--min .fr-overlay__top .fr-btn--icon {
+  width: 24px;
+  height: 24px;
+  padding: 4px;
+}
+.fr-overlay--min .fr-frame {
+  min-height: 46px;
+  flex-basis: 46px;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.fr-overlay--min .fr-word {
+  font-size: 24px !important;
+  height: 29px !important;
+}
+
+/* small screens: compact by default; tap the word to play/pause */
+@media (max-width: 640px) {
+  .fr-overlay--docked .fr-overlay__panel {
+    padding: 8px 12px 12px;
+    min-width: 240px;
+    min-height: 150px;
+  }
+  .fr-overlay--docked .fr-frame {
+    flex-basis: 104px;
+    min-height: 88px;
+  }
+  .fr-overlay--docked .fr-word {
+    font-size: 27px !important;
+    height: 33px !important;
+  }
+  .fr-overlay--docked .fr-reader__controls {
+    margin-top: 8px;
+    gap: 8px;
+  }
+  .fr-overlay--docked .fr-context {
+    max-height: 70px;
+  }
 }
 /* the reader column fills whatever height the panel has */
 .fr-overlay--docked .fr-overlay__panel > :not(.fr-overlay__top) {

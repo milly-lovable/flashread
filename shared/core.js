@@ -2,17 +2,27 @@
 (() => {
   "use strict";
 
-  // Split text into { word, raw } tokens. `word` is the raw token stripped of
-  // surrounding punctuation (used for ORP placement); `raw` keeps punctuation
-  // (used for display and pause timing).
+  // Split text into { word, raw, brk } tokens. `word` is the raw token
+  // stripped of surrounding punctuation (used for ORP placement); `raw` keeps
+  // punctuation (display + pause timing); `brk` records the separator that
+  // FOLLOWED the token (0 = space, 1 = newline, 2 = blank line) so paragraph
+  // ends still pause even though raw tokens can never contain whitespace.
   function tokenize(text) {
     const tokens = [];
-    for (const raw of text.split(/\s+/)) {
-      if (!raw) continue;
-      const word = raw
+    const parts = text.split(/(\s+)/);
+    for (const part of parts) {
+      if (!part) continue;
+      if (/^\s+$/.test(part)) {
+        const brk = /\n\s*\n/.test(part) ? 2 : part.includes("\n") ? 1 : 0;
+        if (tokens.length && brk > tokens[tokens.length - 1].brk) {
+          tokens[tokens.length - 1].brk = brk;
+        }
+        continue;
+      }
+      const word = part
         .replace(/[^\p{L}\p{N}'\-]+/gu, "")
         .replace(/^[-']+|[-']+$/g, "");
-      if (word) tokens.push({ word, raw });
+      if (word) tokens.push({ word, raw: part, brk: 0 });
     }
     return tokens;
   }
@@ -23,8 +33,10 @@
     return n <= 2 ? 0 : n <= 5 ? 1 : n <= 9 ? 2 : n <= 13 ? 3 : 4;
   }
 
-  // Per-word delay multiplier: longer words and trailing punctuation slow down.
-  function delayMultiplier(raw) {
+  // Per-word delay multiplier: longer words, trailing punctuation, and
+  // line/paragraph breaks after the word slow down. `brk` comes from
+  // tokenize() — raw tokens themselves can never contain whitespace.
+  function delayMultiplier(raw, brk = 0) {
     let m = 1;
     const letters = raw.replace(/[^\p{L}\p{N}]/gu, "");
     if (letters.length >= 8) m += 0.25;
@@ -34,13 +46,13 @@
     else if (/[;:]["'”’)\]]*$/.test(raw)) m += 0.8;
     else if (/[,—–-]["'”’)\]]*$/.test(raw)) m += 0.45;
     else if (/[)\]”’"']$/.test(raw)) m += 0.2;
-    if (/\n\s*\n/.test(raw)) m += 1.2;
-    else if (/\n/.test(raw)) m += 0.6;
+    if (brk === 2) m += 1.2;
+    else if (brk === 1) m += 0.6;
     return m;
   }
 
-  function wordDelayMs(wpm, raw) {
-    return (60000 / Math.max(60, wpm)) * delayMultiplier(raw);
+  function wordDelayMs(wpm, raw, brk = 0) {
+    return (60000 / Math.max(60, wpm)) * delayMultiplier(raw, brk);
   }
 
   // Stable key for a text (djb2 hash), same scheme as the web app.

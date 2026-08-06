@@ -115,8 +115,14 @@ async function extractDocx(buf) {
   const doc = new DOMParser().parseFromString(xml, "application/xml");
   const paras = [];
   for (const p of doc.getElementsByTagNameNS("*", "p")) {
+    // walk runs in document order: w:br and w:tab must contribute separators
+    // or the words around them fuse into one token
     let s = "";
-    for (const t of p.getElementsByTagNameNS("*", "t")) s += t.textContent;
+    for (const node of p.getElementsByTagNameNS("*", "*")) {
+      if (node.localName === "t") s += node.textContent;
+      else if (node.localName === "br" || node.localName === "cr") s += "\n";
+      else if (node.localName === "tab") s += " ";
+    }
     const trimmed = s.replace(/\s+/g, " ").trim();
     if (trimmed) paras.push(trimmed);
   }

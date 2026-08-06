@@ -35,6 +35,9 @@
     expand: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>',
     vfull: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="8 18 12 22 16 18"/><polyline points="8 6 12 2 16 6"/><line x1="12" y1="6" x2="12" y2="18"/></svg>',
     home: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8"/><path d="M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/></svg>',
+    chevdown: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>',
+    chevup: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 15 12 9 18 15"/></svg>',
+    grip: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M15 5 5 15"/><path d="M19 9 9 19"/></svg>',
   };
 
   function el(tag, className, html) {
@@ -125,7 +128,9 @@
         if (initialWpm === undefined && typeof saved.wpm === "number") wpm = saved.wpm;
       }
     }
-    if (tokens.length && index >= tokens.length) index = tokens.length - 1;
+    // a saved index at/past the end means the passage was finished — restart
+    // it rather than flashing the last word and stopping
+    if (tokens.length && index >= tokens.length) index = 0;
 
     let playing = false;
     let lastNotified = -1;
@@ -305,10 +310,11 @@
           key,
           title: customTitle ?? title ?? null,
           text,
-          index: Math.min(index, Math.max(0, tokens.length - 1)),
+          // index === total marks a finished passage (resume restarts it)
+          index: Math.min(index, tokens.length),
           wpm,
           total: tokens.length,
-        });
+        }).catch(() => {}); // storage quota/teardown — never break playback
       if (immediate) write();
       else persistTimer = setTimeout(write, 250);
     }
@@ -383,7 +389,8 @@
         persist();
         return;
       }
-      const delay = C.wordDelayMs(wpm, currentToken().raw);
+      const t = currentToken();
+      const delay = C.wordDelayMs(wpm, t.raw, t.brk);
       timer = setTimeout(() => {
         index += 1;
         render();
@@ -576,6 +583,9 @@
     });
 
     function onKeyDown(e) {
+      // browser chords (⌘R reload, ⌘← back, Ctrl+Space …) must not drive the
+      // reader — bare Shift stays allowed (Shift+arrows = skip 10)
+      if (e.ctrlKey || e.metaKey || e.altKey) return;
       const target = e.composedPath?.()[0] ?? e.target;
       if (target instanceof HTMLElement) {
         const tag = target.tagName;

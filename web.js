@@ -63,7 +63,11 @@
     });
   }
 
+  let readerHandle = null;
+
   function showHome() {
+    readerHandle?.destroy?.();
+    readerHandle = null;
     readerView.hidden = true;
     homeView.hidden = false;
     renderHistory();
@@ -75,10 +79,13 @@
       R.toast(root, "Nothing to read. Paste text or share some first.");
       return;
     }
+    // a reader may already be open (hashchange share while reading) — destroy
+    // it or its keyboard listeners/timers double-handle every keypress
+    readerHandle?.destroy?.();
     homeView.hidden = true;
     readerView.hidden = false;
     readerMount.innerHTML = "";
-    await R.mount(readerMount, {
+    readerHandle = await R.mount(readerMount, {
       text: clean,
       title: title ?? null,
       initialIndex: extra.index,

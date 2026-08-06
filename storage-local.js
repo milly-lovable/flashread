@@ -20,14 +20,25 @@
     } catch {}
   };
 
+  // serialize read-modify-write cycles — overlapping calls (slider input
+  // storms) otherwise clobber each other's patches at the await boundary
+  let writeChain = Promise.resolve();
+  function serialized(fn) {
+    const run = writeChain.then(fn, fn);
+    writeChain = run.catch(() => {});
+    return run;
+  }
+
   async function getSettings() {
     return { ...globalThis.FRCore.DEFAULTS, ...read(SETTINGS_KEY, {}) };
   }
 
-  async function patchSettings(patch) {
-    const next = { ...(await getSettings()), ...patch };
-    write(SETTINGS_KEY, next);
-    return next;
+  function patchSettings(patch) {
+    return serialized(async () => {
+        const next = { ...(await getSettings()), ...patch };
+        write(SETTINGS_KEY, next);
+        return next;
+    });
   }
 
   async function getHistory() {
@@ -39,26 +50,34 @@
     write(HISTORY_KEY, list.slice(0, HISTORY_MAX));
   }
 
-  async function upsertHistory(entry) {
-    const list = (await getHistory()).filter((e) => e.key !== entry.key);
-    list.unshift({ ...entry, updatedAt: Date.now() });
-    await setHistory(list);
+  function upsertHistory(entry) {
+    return serialized(async () => {
+        const list = (await getHistory()).filter((e) => e.key !== entry.key);
+        list.unshift({ ...entry, updatedAt: Date.now() });
+        await setHistory(list);
+    });
   }
 
-  async function removeHistory(key) {
-    await setHistory((await getHistory()).filter((e) => e.key !== key));
+  function removeHistory(key) {
+    return serialized(async () => {
+        await setHistory((await getHistory()).filter((e) => e.key !== key));
+    });
   }
 
-  async function clearHistory() {
-    await setHistory([]);
+  function clearHistory() {
+    return serialized(async () => {
+        await setHistory([]);
+    });
   }
 
-  async function renameHistory(key, title) {
-    await setHistory(
-      (await getHistory()).map((e) =>
-        e.key === key ? { ...e, title: title.trim() || null, updatedAt: Date.now() } : e
-      )
-    );
+  function renameHistory(key, title) {
+    return serialized(async () => {
+        await setHistory(
+          (await getHistory()).map((e) =>
+            e.key === key ? { ...e, title: title.trim() || null, updatedAt: Date.now() } : e
+          )
+        );
+    });
   }
 
   async function findHistory(key) {
